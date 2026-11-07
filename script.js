@@ -7,6 +7,7 @@ function loadNotes() {
       <div class="note">
         <h3>${note.title}</h3>
         <p>${note.content}</p>
+        <button onclick="editNote(${index})">Edit</button>
         <button onclick="deleteNote(${index})">Delete</button>
       </div>
     `;
@@ -32,6 +33,26 @@ function deleteNote(index) {
   notes.splice(index, 1);
   localStorage.setItem("notes", JSON.stringify(notes));
   loadNotes();
+}
+
+function editNote(index) {
+  const notes = JSON.parse(localStorage.getItem("notes")) || [];
+  document.getElementById("title").value = notes[index].title;
+  document.getElementById("content").value = notes[index].content;
+
+  // Save changes instead of adding new note
+  document.querySelector("button").onclick = function () {
+    notes[index].title = document.getElementById("title").value;
+    notes[index].content = document.getElementById("content").value;
+    localStorage.setItem("notes", JSON.stringify(notes));
+
+    document.getElementById("title").value = "";
+    document.getElementById("content").value = "";
+    loadNotes();
+
+    // Reset button back to addNote
+    document.querySelector("button").onclick = addNote;
+  };
 }
 
 window.onload = loadNotes;
